@@ -27,6 +27,8 @@ import {
 } from "@/components/ui/table";
 import { requireOrgSession } from "@/lib/session";
 import { listDues, type DueCategory } from "@/server/dues/repository";
+import { getOverdueNotificationSummary } from "@/server/notifications/repository";
+import { SendRemindersButton } from "./send-reminders-button";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Vencimientos" };
@@ -71,6 +73,11 @@ export default async function AlertsPage({
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   if (page > pageCount) redirect(pageHref(category, pageCount));
 
+  const reminderSummary =
+    session.user.role === "admin" && category === "overdue"
+      ? await getOverdueNotificationSummary(session.user.organizationId)
+      : null;
+
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-5xl flex-col gap-6 p-6 lg:p-10">
       <Link
@@ -105,6 +112,11 @@ export default async function AlertsPage({
           </Link>
         ))}
       </nav>
+      {reminderSummary && reminderSummary.overdue > 0 ? (
+        <div className="flex justify-end">
+          <SendRemindersButton summary={reminderSummary} />
+        </div>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>{labels[category]}</CardTitle>

@@ -6,7 +6,24 @@ type PilotEnvironment = {
   AUTH_SECRET?: string;
   AUTH_URL?: string;
   NODE_ENV?: string;
+  WHATSAPP_TOKEN?: string;
+  WHATSAPP_PHONE_NUMBER_ID?: string;
+  WHATSAPP_TEMPLATE_OVERDUE?: string;
 };
+
+/** Optional integrations missing: advisory only, does not block the pilot. */
+export function pilotEnvironmentWarnings(env: PilotEnvironment): string[] {
+  const missing = [
+    "WHATSAPP_TOKEN",
+    "WHATSAPP_PHONE_NUMBER_ID",
+    "WHATSAPP_TEMPLATE_OVERDUE",
+  ].filter((name) => !env[name as keyof PilotEnvironment]);
+  if (missing.length)
+    return [
+      `WhatsApp no configurado (faltan: ${missing.join(", ")}); el envío de recordatorios de vencimiento quedará deshabilitado.`,
+    ];
+  return [];
+}
 
 /** Do not include environment values in errors: these may contain credentials. */
 export function pilotEnvironmentIssues(env: PilotEnvironment): string[] {

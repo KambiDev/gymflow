@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createPlanSchema } from "./validation";
+import { planSchema } from "./validation";
 
 test("accepts valid plans in córdobas", () => {
-  const result = createPlanSchema.parse({ name: " Mensual ", price: "800.50", durationDays: "30" });
+  const result = planSchema.parse({ name: " Mensual ", price: "800.50", durationDays: "30" });
   assert.deepEqual(result, { name: "Mensual", price: "800.50", durationDays: 30 });
 });
 
@@ -18,6 +18,6 @@ test("rejects invalid prices, days and names", () => {
     ["Mensual", "10", "0"],
     ["Mensual", "10", "2.5"],
   ]) {
-    assert.equal(createPlanSchema.safeParse({ name, price, durationDays }).success, false);
+    assert.equal(planSchema.safeParse({ name, price, durationDays }).success, false);
   }
 });

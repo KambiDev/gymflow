@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireOrgSession } from "@/lib/session";
-import { deactivatePlan } from "@/server/actions/plans";
+import { activatePlan, deactivatePlan } from "@/server/actions/plans";
 import { listPlans } from "@/server/plans/repository";
 
 import { PlanForm } from "./plan-form";
@@ -70,12 +70,26 @@ export default async function PlansPage() {
                         <TableCell>{plan.durationDays} días</TableCell>
                         <TableCell><Badge variant={plan.active ? "secondary" : "outline"}>{plan.active ? "Activo" : "Inactivo"}</Badge></TableCell>
                         <TableCell>
-                          {plan.active ? (
-                            <form action={deactivatePlan}>
-                              <input type="hidden" name="id" value={plan.id} />
-                              <Button type="submit" variant="ghost" size="sm" aria-label={`Desactivar ${plan.name}`}>Desactivar</Button>
-                            </form>
-                          ) : null}
+                          <div className="flex flex-wrap items-center gap-1">
+                            <Link
+                              href={`/dashboard/plans/${plan.id}/edit`}
+                              className={buttonVariants({ variant: "ghost", size: "sm" })}
+                              aria-label={`Editar ${plan.name}`}
+                            >
+                              Editar
+                            </Link>
+                            {plan.active ? (
+                              <form action={deactivatePlan}>
+                                <input type="hidden" name="id" value={plan.id} />
+                                <Button type="submit" variant="ghost" size="sm" aria-label={`Desactivar ${plan.name}`}>Desactivar</Button>
+                              </form>
+                            ) : (
+                              <form action={activatePlan}>
+                                <input type="hidden" name="id" value={plan.id} />
+                                <Button type="submit" variant="ghost" size="sm" aria-label={`Reactivar ${plan.name}`}>Reactivar</Button>
+                              </form>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}

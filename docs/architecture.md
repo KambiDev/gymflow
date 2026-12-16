@@ -106,10 +106,23 @@ Ninguna consulta de negocio se ejecuta sin `organizationId`. La lógica de acces
 | `periodStart` / `periodEnd` | `DateTime` | Periodo cubierto |
 | `notes` | `String?` | |
 
+### notification_logs
+
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `id` | `String` (cuid) | PK |
+| `organizationId` | `String` | FK → organizations |
+| `memberId` | `String` | FK → members |
+| `category` | `String` | `overdue` (extensible) |
+| `channel` | `String` | `whatsapp` |
+| `status` | `String` | `sent` \| `failed` |
+| `error` | `String?` | Mensaje acotado del fallo, sin credenciales |
+| `sentAt` | `DateTime` | Momento del intento; base de la deduplicación diaria |
+
 ## Reglas de negocio
 
 1. **Registro de pago**: un socio activo con plan asignado (aunque ese plan haya sido desactivado después) puede registrar cobros en córdobas. Se guarda el monto realmente recibido y el método. El servidor fija `paidAt` a la fecha actual; `periodStart` = `paidAt` o el vencimiento anterior si todavía es futuro; `periodEnd` = `periodStart + durationDays` del plan vigente. Los períodos son semiabiertos `[periodStart, periodEnd)`; se suman días calendario UTC sin alterar la hora. Pago, período y `members.nextPaymentDate = periodEnd` se escriben en una transacción serializable, con reintentos si hay conflicto simultáneo. No se borran cobros históricos. Cambiar el plan no cambia los períodos ya cobrados.
-2. **Alertas de vencimiento**: se consideran solo socios `active` del gimnasio. La fecha se interpreta en el calendario de Nicaragua (UTC−06:00 en el período operativo actual). **Atrasado**: `nextPaymentDate` anterior al inicio de hoy en Nicaragua; un vencimiento de hoy todavía no está atrasado. **Próximo**: vence hoy o en los seis días siguientes. **Sin pagos**: fecha vacía; no se clasifica como atraso. El panel resume las tres categorías y muestra los cinco vencimientos más cercanos; `/dashboard/alerts` permite consultar las listas paginadas y abrir los cobros. Son alertas dentro de la aplicación, sin envíos por SMS, correo o WhatsApp.
+2. **Alertas de vencimiento**: se consideran solo socios `active` del gimnasio. La fecha se interpreta en el calendario de Nicaragua (UTC−06:00 en el período operativo actual). **Atrasado**: `nextPaymentDate` anterior al inicio de hoy en Nicaragua; un vencimiento de hoy todavía no está atrasado. **Próximo**: vence hoy o en los seis días siguientes. **Sin pagos**: fecha vacía; no se clasifica como atraso. El panel resume las tres categorías y muestra los cinco vencimientos más cercanos; `/dashboard/alerts` permite consultar las listas paginadas y abrir los cobros. Son alertas dentro de la aplicación; el envío externo de recordatorios es manual y opcional (regla 17).
 3. **Baja lógica**: los socios no se eliminan; pasan a `inactive` para conservar el historial de pagos y pueden reactivarse.
 4. **Plan asignado**: al crear o editar un socio se comprueba que el plan pertenezca al mismo gimnasio. Solo se pueden asignar planes activos; un socio puede conservar uno ya asignado aunque luego se desactive.
 5. **Suspensión de gimnasio**: el dueño de la plataforma cambia `organizations.status` a `suspended`; el login del gimnasio se rechaza y las sesiones activas dejan de operar.
@@ -124,6 +137,7 @@ Ninguna consulta de negocio se ejecuta sin `organizationId`. La lógica de acces
 14. **Carga inicial desde CSV**: solo el `admin` puede importar en `/dashboard/members/import`. Se aceptan archivos UTF-8 de hasta 256 KB y 200 filas, con encabezado exacto `Nombre,Apellido,Teléfono,Correo` o `Nombre,Apellido,Teléfono,Correo,Plan`. Se comprueba el CSV completo (comillas, número de columnas, nombres y contactos con las mismas reglas del formulario) antes de escribir nada. La columna `Plan` es opcional para el archivo completo; una celda vacía deja al socio sin plan. El nombre se recorta y debe coincidir exactamente con un plan **activo del gimnasio de la sesión**; si no existe, está inactivo o pertenece a otro gimnasio, se rechaza todo el lote con el número de fila. Los correos se normalizan a minúsculas; uno repetido en el archivo o ya presente en el **mismo gimnasio** rechaza toda la carga. La inserción es atómica y siempre crea socios activos, sin cobros, notas ni vencimientos; asignar un plan no implica pago. No modifica registros anteriores. **No existe clave única de correo para socios**, por lo que importaciones simultáneas y filas sin correo requieren revisión humana para evitar duplicados; un fallo de concurrencia obliga a revisar y repetir. El CSV exportado del padrón no es un formato válido de importación: contiene ID y otras columnas que no se aceptan.
 15. **Plantilla de importación**: solo el `admin` puede descargar `/dashboard/members/import/template`. El archivo UTF-8 con BOM contiene únicamente el encabezado `Nombre,Apellido,Teléfono,Correo,Plan` y se entrega como adjunto privado sin caché; antes de importarlo hay que agregar al menos una fila. No consulta datos del padrón ni contiene socios de ejemplo.
 16. **Revisión previa del CSV**: solo el `admin` puede revisar un archivo antes de importar; la acción valida el formato, la disponibilidad de planes en el gimnasio y los correos ya registrados, y muestra el total de socios y cuántos tienen plan, sin crear registros. La revisión es informativa: al confirmar la carga, el servidor vuelve a validar el archivo y la base de datos dentro de la transacción de importación. La confirmación es obligatoria para importar, no para revisar; si la base cambia entre ambas operaciones, la carga puede rechazarse.
+17. **Recordatorios de vencimiento por WhatsApp**: solo el `admin` puede enviarlos desde `/dashboard/alerts` en la pestaña de atrasados; el `staff` no. El envío es **manual**: no hay cola, cron ni worker, y cada clic parte de los socios `active` con `nextPaymentDate` vencido. La acción exige confirmación explícita en el formulario, revisa la sesión de admin en el servidor y solo considera socios con teléfono reconocible para Nicaragua (+505, 8 dígitos). Se usa la WhatsApp Business Cloud API de Meta con una **plantilla aprobada** (`WHATSAPP_TEMPLATE_OVERDUE`, idioma `es`, cinco variables: socio, gimnasio, plan, monto y días de atraso) y las variables `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID`; sin ellas el botón informa que WhatsApp no está configurado. Cada intento queda en `notification_logs` con `status` `sent` o `failed` y un error acotado que nunca incluye el token. Un envío exitoso **no se repite el mismo día de Nicaragua** (ventana `[06:00 UTC, 06:00 UTC siguiente)`); los fallidos se reintentan. Se envían como máximo 50 mensajes por activación. Los mensajes salen solo a socios del gimnasio de la sesión; el resto de categorías (`upcoming`, `unpaid`) no se envían.
 
 ## Decisiones
 
@@ -133,3 +147,4 @@ Ninguna consulta de negocio se ejecuta sin `organizationId`. La lógica de acces
 | Sesión JWT (no de base de datos) | El proveedor de credenciales de Auth.js no soporta sesiones en base de datos; JWT permite incluir `organizationId` y `role`. |
 | Cobro manual B2B al inicio | Evita depender de pasarelas limitadas en Nicaragua; la suspensión de acceso es el mecanismo de cobro. |
 | Sin enums de Prisma | Portabilidad y migraciones más simples; los valores válidos se validan con Zod en la capa de servidor. |
+| Recordatorios manuales por WhatsApp | Sin cola ni cron todavía: el admin decide cuándo enviar y el registro en `notification_logs` evita repetir avisos el mismo día. |

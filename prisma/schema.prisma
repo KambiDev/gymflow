@@ -25,6 +25,7 @@ model Organization {
   plans    Plan[]
   members  Member[]
   payments Payment[]
+  notifications NotificationLog[]
 
   @@index([status])
   @@map("organizations")
@@ -83,6 +84,7 @@ model Member {
   updatedAt       DateTime     @updatedAt
 
   payments Payment[]
+  notifications NotificationLog[]
 
   @@index([organizationId, status])
   @@index([organizationId, nextPaymentDate])
@@ -106,4 +108,20 @@ model Payment {
   @@index([organizationId, paidAt])
   @@index([memberId])
   @@map("payments")
+}
+
+model NotificationLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  memberId       String
+  member         Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  category       String
+  channel        String       @default("whatsapp")
+  status         String
+  error          String?
+  sentAt         DateTime     @default(now())
+
+  @@index([organizationId, memberId, category, sentAt])
+  @@map("notification_logs")
 }

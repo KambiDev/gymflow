@@ -4,9 +4,13 @@ import { prisma } from "../src/lib/db";
 import {
   checkPilotDatabase,
   pilotEnvironmentIssues,
+  pilotEnvironmentWarnings,
 } from "../src/server/operations/readiness";
 
 async function main() {
+  for (const warning of pilotEnvironmentWarnings(process.env))
+    console.warn(`⚠ ${warning}`);
+
   const issues = pilotEnvironmentIssues(process.env);
   if (issues.length) {
     for (const issue of issues) console.error(`✗ ${issue}`);

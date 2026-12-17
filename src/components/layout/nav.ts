@@ -3,6 +3,7 @@ import {
   Bell,
   Building2,
   ClipboardList,
+  DoorOpen,
   KeyRound,
   LayoutDashboard,
   Plus,
@@ -24,6 +25,7 @@ export type NavItem = {
 export const dashboardNav: NavItem[] = [
   { href: "/dashboard", label: "Panel", icon: LayoutDashboard },
   { href: "/dashboard/members", label: "Socios", icon: UsersRound },
+  { href: "/dashboard/attendance", label: "Entradas", icon: DoorOpen },
   { href: "/dashboard/plans", label: "Planes", icon: ClipboardList },
   { href: "/dashboard/payments", label: "Cierre diario", icon: ReceiptText },
   { href: "/dashboard/alerts", label: "Vencimientos", icon: Bell },

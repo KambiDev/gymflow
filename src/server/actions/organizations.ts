@@ -7,10 +7,12 @@ import { redirect } from "next/navigation";
 import { requirePlatformOwner } from "@/lib/session";
 import {
   createOrganization,
+  setOrganizationContact,
   setOrganizationPaidUntil,
   setOrganizationStatus,
 } from "@/server/organizations/repository";
 import {
+  contactSchema,
   createOrganizationSchema,
   organizationStatusSchema,
   paidUntilSchema,
@@ -76,6 +78,29 @@ export async function updateOrganizationPaidUntil(
     return { error: parsed.error.issues[0]?.message ?? "Fecha inválida." };
 
   const result = await setOrganizationPaidUntil(id, parsed.data);
+  if (result.count === 0) return { error: "Gimnasio no encontrado." };
+  revalidatePath("/admin");
+  revalidatePath(`/admin/${id}`);
+  return { success: true };
+}
+
+export async function updateOrganizationContact(
+  id: string,
+  _state: OrganizationFormState,
+  formData: FormData,
+): Promise<OrganizationFormState> {
+  await requirePlatformOwner();
+  if (!id || id.length > 100) return { error: "Gimnasio no encontrado." };
+
+  const parsed = contactSchema.safeParse({
+    contactName: formData.get("contactName"),
+    contactEmail: formData.get("contactEmail"),
+    contactPhone: formData.get("contactPhone"),
+  });
+  if (!parsed.success)
+    return { error: parsed.error.issues[0]?.message ?? "Revisa los datos." };
+
+  const result = await setOrganizationContact(id, parsed.data);
   if (result.count === 0) return { error: "Gimnasio no encontrado." };
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);

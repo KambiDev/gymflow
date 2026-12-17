@@ -14,6 +14,7 @@ import {
 import { requirePlatformOwner } from "@/lib/session";
 import {
   changeOrganizationStatus,
+  updateOrganizationContact,
   updateOrganizationPaidUntil,
 } from "@/server/actions/organizations";
 import { findOrganization } from "@/server/organizations/repository";
@@ -23,6 +24,7 @@ import {
 } from "@/server/organizations/validation";
 
 import { BillingForm } from "./billing-form";
+import { ContactForm } from "./contact-form";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Gestionar gimnasio" };
@@ -74,46 +76,46 @@ export default async function OrganizationPage({
       <Card>
         <CardHeader>
           <CardTitle>Contacto y acceso</CardTitle>
-          <CardDescription>Administradores del gimnasio.</CardDescription>
+          <CardDescription>
+            Datos de contacto del negocio y administradores del gimnasio.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm">
-          <p>
-            <span className="font-medium">Contacto:</span>{" "}
-            {organization.contactName ?? "—"}
-          </p>
-          <p>
-            <span className="font-medium">Correo:</span>{" "}
-            {organization.contactEmail ?? "—"}
-          </p>
-          <p>
-            <span className="font-medium">Teléfono:</span>{" "}
-            {organization.contactPhone ?? "—"}
-          </p>
-          {organization.users.length === 0 ? (
-            <p>No hay administradores registrados.</p>
-          ) : (
-            <ul className="flex flex-col gap-3 pt-2">
-              {organization.users.map((admin) => (
-                <li
-                  key={admin.id}
-                  className="flex flex-wrap items-center justify-between gap-2"
-                >
-                  <span>
-                    {admin.name} · {admin.email}
-                  </span>
-                  <Link
-                    href={`/admin/${organization.id}/admins/${admin.id}/password`}
-                    className={buttonVariants({
-                      variant: "outline",
-                      size: "sm",
-                    })}
+        <CardContent className="flex flex-col gap-5">
+          <ContactForm
+            action={updateOrganizationContact.bind(null, organization.id)}
+            initial={{
+              contactName: organization.contactName ?? "",
+              contactEmail: organization.contactEmail ?? "",
+              contactPhone: organization.contactPhone ?? "",
+            }}
+          />
+          <div className="flex flex-col gap-2 text-sm">
+            {organization.users.length === 0 ? (
+              <p>No hay administradores registrados.</p>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {organization.users.map((admin) => (
+                  <li
+                    key={admin.id}
+                    className="flex flex-wrap items-center justify-between gap-2"
                   >
-                    Restablecer contraseña
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+                    <span>
+                      {admin.name} · {admin.email}
+                    </span>
+                    <Link
+                      href={`/admin/${organization.id}/admins/${admin.id}/password`}
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
+                    >
+                      Restablecer contraseña
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </CardContent>
       </Card>
       <Card>

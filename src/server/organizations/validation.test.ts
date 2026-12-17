@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  contactSchema,
   createOrganizationSchema,
   organizationStatusSchema,
   paidUntilInputValue,
@@ -59,4 +60,32 @@ test("paid-through date includes its whole Nicaragua day and validates leap days
     "overdue",
   );
   assert.equal(platformBillingStatus(null), "unrecorded");
+});
+
+test("contact schema normalizes details and rejects invalid values", () => {
+  const valid = {
+    contactName: "  María López  ",
+    contactEmail: " CONTACTO@GYM.NI ",
+    contactPhone: "",
+  };
+  assert.deepEqual(contactSchema.parse(valid), {
+    contactName: "María López",
+    contactEmail: "contacto@gym.ni",
+    contactPhone: null,
+  });
+  assert.deepEqual(contactSchema.parse({ ...valid, contactPhone: "8888 8888" }), {
+    ...valid,
+    contactName: "María López",
+    contactEmail: "contacto@gym.ni",
+    contactPhone: "8888 8888",
+  });
+  for (const patch of [
+    { contactName: "A" },
+    { contactName: "" },
+    { contactEmail: "no-es-correo" },
+    { contactEmail: "" },
+    { contactPhone: "x".repeat(31) },
+  ]) {
+    assert.equal(contactSchema.safeParse({ ...valid, ...patch }).success, false);
+  }
 });

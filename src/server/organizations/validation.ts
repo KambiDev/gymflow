@@ -48,8 +48,7 @@ export const paidUntilSchema = z
   }, "Ingresa una fecha válida.")
   .transform(paidUntilEndOfDay);
 
-export const createOrganizationSchema = z.object({
-  name: z.string().trim().min(2, "Escribe el nombre del gimnasio.").max(100),
+export const contactFields = {
   contactName: z
     .string()
     .trim()
@@ -62,6 +61,14 @@ export const createOrganizationSchema = z.object({
     .max(254)
     .pipe(z.email("Ingresa un correo válido.")),
   contactPhone: optionalText(30),
+};
+
+/** B2B contact details only; editing them never touches user accounts. */
+export const contactSchema = z.object(contactFields);
+
+export const createOrganizationSchema = z.object({
+  name: z.string().trim().min(2, "Escribe el nombre del gimnasio.").max(100),
+  ...contactFields,
   adminPassword: z
     .string()
     .min(12, "Usa al menos 12 caracteres para la contraseña.")

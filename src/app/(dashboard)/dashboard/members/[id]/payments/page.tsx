@@ -86,17 +86,7 @@ export default async function MemberPaymentsPage({
     member.plan?.organizationId === organizationId;
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-4xl flex-col gap-6 p-6 lg:p-10">
-      <Link
-        href="/dashboard/members"
-        className={buttonVariants({
-          variant: "ghost",
-          size: "sm",
-          className: "self-start",
-        })}
-      >
-        ← Volver a socios
-      </Link>
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-6 lg:p-10">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">
           Cobros de {member.firstName} {member.lastName}

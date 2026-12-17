@@ -5,9 +5,11 @@ import { cn } from "@/lib/utils";
 type BrandLogoProps = {
   className?: string;
   markClassName?: string;
+  /** Renders only the mark, for collapsed sidebars. */
+  compact?: boolean;
 };
 
-export function BrandLogo({ className, markClassName }: BrandLogoProps) {
+export function BrandLogo({ className, markClassName, compact }: BrandLogoProps) {
   return (
     <span
       className={cn(
@@ -23,7 +25,7 @@ export function BrandLogo({ className, markClassName }: BrandLogoProps) {
       >
         <Dumbbell className="size-4" aria-hidden />
       </span>
-      GymFlow
+      {compact ? null : "GymFlow"}
     </span>
   );
 }

@@ -82,18 +82,8 @@ export default async function MembersPage({
   if (page > pageCount) redirect(pageHref(pageCount, query));
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-5xl flex-col gap-8 p-6 lg:p-10">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-6 lg:p-10">
       <header className="flex flex-col gap-4">
-        <Link
-          href="/dashboard"
-          className={buttonVariants({
-            variant: "ghost",
-            size: "sm",
-            className: "self-start",
-          })}
-        >
-          ← Volver al panel
-        </Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-3xl font-semibold tracking-tight">Socios</h1>

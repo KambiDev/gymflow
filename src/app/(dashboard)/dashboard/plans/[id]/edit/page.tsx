@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -32,17 +30,7 @@ export default async function EditPlanPage({
   const action = updatePlan.bind(null, plan.id);
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-6 p-6 lg:p-10">
-      <Link
-        href="/dashboard/plans"
-        className={buttonVariants({
-          variant: "ghost",
-          size: "sm",
-          className: "self-start",
-        })}
-      >
-        ← Volver a planes
-      </Link>
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-6 lg:p-10">
       <Card>
         <CardHeader>
           <CardTitle>Editar plan</CardTitle>

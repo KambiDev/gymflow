@@ -49,7 +49,7 @@ export default async function PaymentReceiptPage({
   if (!payment) notFound();
 
   return (
-    <main className="payment-receipt mx-auto flex min-h-svh w-full max-w-2xl flex-col gap-6 p-6 print:min-h-0 print:max-w-none print:bg-white print:p-0 print:text-black">
+    <main className="payment-receipt mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6 print:max-w-none print:bg-white print:p-0 print:text-black">
       <nav
         aria-label="Acciones del comprobante"
         className="flex flex-wrap items-center gap-3 print:hidden"

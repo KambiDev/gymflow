@@ -63,3 +63,10 @@ export function setOrganizationPaidUntil(id: string, paidUntil: Date | null) {
     data: { subscriptionPaidUntil: paidUntil },
   });
 }
+
+export function setOrganizationContact(
+  id: string,
+  data: { contactName: string; contactEmail: string; contactPhone: string | null },
+) {
+  return prisma.organization.updateMany({ where: { id }, data });
+}

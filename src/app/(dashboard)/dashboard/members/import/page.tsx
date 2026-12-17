@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Download } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -20,17 +19,7 @@ export const metadata: Metadata = { title: "Importar socios" };
 export default async function MemberImportPage() {
   await requireOrgAdmin();
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-2xl flex-col gap-6 p-6 lg:p-10">
-      <Link
-        href="/dashboard/members"
-        className={buttonVariants({
-          variant: "ghost",
-          size: "sm",
-          className: "self-start",
-        })}
-      >
-        ← Volver a socios
-      </Link>
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6 lg:p-10">
       <Card>
         <CardHeader>
           <CardTitle>Importar socios desde CSV</CardTitle>

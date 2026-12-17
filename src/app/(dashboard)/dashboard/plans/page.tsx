@@ -26,11 +26,8 @@ export default async function PlansPage() {
   const plans = await listPlans(session.user.organizationId);
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-5xl flex-col gap-8 p-6 lg:p-10">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-6 lg:p-10">
       <header className="flex flex-col gap-3">
-        <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm", className: "self-start" })}>
-          ← Volver al panel
-        </Link>
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Planes</h1>
           <p className="text-sm text-muted-foreground">

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PasswordResetForm } from "@/components/password-reset-form";
-import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -33,17 +31,7 @@ export default async function GymAdminPasswordPage({
   if (!organization || !admin) notFound();
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-2xl flex-col gap-6 p-6 lg:p-10">
-      <Link
-        href={`/admin/${organization.id}`}
-        className={buttonVariants({
-          variant: "ghost",
-          size: "sm",
-          className: "self-start",
-        })}
-      >
-        ← Volver al gimnasio
-      </Link>
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6 lg:p-10">
       <Card>
         <CardHeader>
           <CardTitle>Restablecer acceso de {admin.name}</CardTitle>

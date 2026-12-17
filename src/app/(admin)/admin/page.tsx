@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { BrandLogo } from "@/components/brand-logo";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,7 +20,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { requirePlatformOwner } from "@/lib/session";
-import { signOutAction } from "@/server/actions/auth";
 import { listOrganizations } from "@/server/organizations/repository";
 import { platformBillingStatus } from "@/server/organizations/validation";
 
@@ -73,27 +71,7 @@ export default async function AdminPage({
     redirect(pageCount > 1 ? `/admin?page=${pageCount}` : "/admin");
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-8 p-5 md:p-8 lg:p-10">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-border pb-6">
-        <div className="flex flex-col gap-1">
-          <BrandLogo />
-          <p className="text-sm text-muted-foreground">Panel de plataforma</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/account/password"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            Mi contraseña
-          </Link>
-          <form action={signOutAction}>
-            <Button type="submit" variant="outline">
-              Cerrar sesión
-            </Button>
-          </form>
-        </div>
-      </header>
-
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-5 md:p-8">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <h1 className="text-4xl font-black tracking-[-0.06em] sm:text-6xl">

@@ -7,9 +7,8 @@ import {
   UsersRound,
 } from "lucide-react";
 
-import { BrandLogo } from "@/components/brand-logo";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -18,7 +17,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireOrgSession } from "@/lib/session";
-import { signOutAction } from "@/server/actions/auth";
 import { getDuesSummary } from "@/server/dues/repository";
 
 // Las rutas autenticadas leen la sesión en cada request, por lo que no
@@ -39,30 +37,17 @@ export default async function DashboardPage() {
   const dues = await getDuesSummary(session.user.organizationId);
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-6xl flex-col gap-8 p-5 md:p-8 lg:p-10">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-5 md:p-8">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-border pb-6">
         <div className="flex flex-col gap-1">
-          <BrandLogo />
+          <h1 className="text-3xl font-semibold tracking-tight">Panel</h1>
           <p className="text-sm text-muted-foreground">
             {session.user.organizationName}
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <Badge variant="secondary">
-            {session.user.role === "admin" ? "Administrador" : "Personal"}
-          </Badge>
-          <Link
-            href="/account/password"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            Mi contraseña
-          </Link>
-          <form action={signOutAction}>
-            <Button type="submit" variant="outline">
-              Cerrar sesión
-            </Button>
-          </form>
-        </div>
+        <Badge variant="secondary">
+          {session.user.role === "admin" ? "Administrador" : "Personal"}
+        </Badge>
       </header>
 
       <Card className="bg-primary text-primary-foreground shadow-[7px_7px_0_var(--foreground)] [--card-spacing:--spacing(6)] md:[--card-spacing:--spacing(8)]">
